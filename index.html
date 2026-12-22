@@ -348,14 +348,19 @@ function pop(b){if(b.classList.contains('pop'))return;const sn=performance.now()
  b.classList.add('pop');setTimeout(()=>{b.classList.remove('pop','in');b.style.transform='scale(0)';setTimeout(()=>{b.style.transform='';b.classList.add('in')},2200)},450)}
 $$('.bub').forEach(b=>{b.addEventListener('click',()=>pop(b));if(matchMedia('(hover:hover)').matches)b.addEventListener('mouseenter',()=>pop(b))});
 /* hours */
+/* 25., 26.12., 1. und 2.1.: Zeiten auf Anfrage; 24. und 31.12. gewohnte Zeiten */
+var JRZ=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'}));
+function JRA(k){var x=new Date(JRZ.getFullYear(),JRZ.getMonth(),JRZ.getDate()+k);return ['12.25','12.26','1.1','1.2'].indexOf((x.getMonth()+1)+'.'+x.getDate())>=0}
+function JRD(d){return JRA((d-JRZ.getDay()+7)%7)}
 const H={1:null,2:[10,19],3:[10,19],4:[10,20],5:[10,19],6:[9,15],0:null},DN=['So','Mo','Di','Mi','Do','Fr','Sa'],DL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'})),td=now.getDay(),hr=now.getHours()+now.getMinutes()/60,f=h=>h+' Uhr';
 $$('.js-today').forEach(el=>{const st=el.querySelector('.st'),hs=el.querySelector('.hs'),dot=el.querySelector('.dot'),h=H[td];
- if(h&&hr>=h[0]&&hr<h[1]){st.textContent='Jetzt offen!';hs.textContent='heute bis '+f(h[1])}
- else{dot.classList.add('zu');let n=td,k=0;do{n=(n+1)%7;k++}while(!H[n]);if(h&&hr<h[0]){st.textContent='Heute ab '+f(h[0]);hs.textContent='bis '+f(h[1])}else{st.textContent='Gerade zu';hs.textContent=(k===1?'morgen':DL[n])+' ab '+f(H[n][0])}}});
+ if(h&&JRA(0)){dot.classList.add('zu');st.textContent='Heute';hs.textContent='Zeiten auf Anfrage'}
+ else if(h&&hr>=h[0]&&hr<h[1]){st.textContent='Jetzt offen!';hs.textContent='heute bis '+f(h[1])}
+ else{dot.classList.add('zu');let n=td,k=0;do{n=(n+1)%7;k++}while(!H[n]);if(h&&hr<h[0]){st.textContent='Heute ab '+f(h[0]);hs.textContent='bis '+f(h[1])}else{st.textContent='Gerade zu';hs.textContent=(k===1?'morgen':DL[n])+(JRA(k)?' Zeiten auf Anfrage':' ab '+f(H[n][0]))}}});
 const wk=document.querySelector('.week'),dy=document.querySelector('.day');
-[1,2,3,4,5,6,0].forEach(d=>{const b=document.createElement('button');b.type='button';b.dataset.d=d;b.innerHTML=DN[d]+'<small>'+(H[d]?H[d][0]+'–'+H[d][1]:'zu')+'</small>';if(!H[d])b.classList.add('zu');wk.appendChild(b)});
-const pick=d=>{$$('button',wk).forEach(b=>b.classList.toggle('on',+b.dataset.d===d));dy.innerHTML=(d===td?'<b>Heute</b> · ':'')+DL[d]+': '+(H[d]?'<b>'+H[d][0]+' – '+H[d][1]+' Uhr</b>':'zu – wir chillen')};
+[1,2,3,4,5,6,0].forEach(d=>{const b=document.createElement('button');b.type='button';b.dataset.d=d;b.innerHTML=DN[d]+'<small>'+(H[d]?JRD(d)?'<span style="font-size:9px">Anfrage</span>':H[d][0]+'–'+H[d][1]:'zu')+'</small>';if(!H[d])b.classList.add('zu');wk.appendChild(b)});
+const pick=d=>{$$('button',wk).forEach(b=>b.classList.toggle('on',+b.dataset.d===d));dy.innerHTML=(d===td?'<b>Heute</b> · ':'')+DL[d]+': '+(H[d]&&JRD(d)?'<b>Zeiten auf Anfrage</b>':H[d]?'<b>'+H[d][0]+' – '+H[d][1]+' Uhr</b>':'zu – wir chillen')};
 wk.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.d)});pick(td);
 /* prices toggle */
 document.querySelector('.tog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('.tog button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});$$('[data-p]').forEach(p=>{p.hidden=p.dataset.p!==b.dataset.g;p.classList.add('in')})});
